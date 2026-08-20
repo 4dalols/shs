@@ -2,7 +2,8 @@ import { defineStore } from 'pinia';
 import { RouteLocationNormalized } from 'vue-router';
 import officialSchedules from '@/data/schedules.json';
 import { CustomSchedules, Schedule, ScheduleCollection } from '@/utils/types';
-import { tryParseJSON, getNameWithoutConflicts } from '@/utils/util';
+import { getNameWithoutConflicts } from '@/utils/util';
+import { readJSON, writeJSON } from '@/utils/storage';
 import Bell from '@/utils/bell';
 
 interface State {
@@ -40,7 +41,7 @@ export default defineStore('schedules', {
   },
   actions: {
     initializeSchedule(): void {
-      this.setCustomSchedules(tryParseJSON(localStorage.customSchedules) as CustomSchedules);
+      this.setCustomSchedules(readJSON<CustomSchedules>('customSchedules', {} as CustomSchedules));
       if (localStorage.defaultScheduleMode) {
         this.setDefaultScheduleMode(localStorage.defaultScheduleMode);
         this.setScheduleMode(localStorage.defaultScheduleMode);
@@ -89,11 +90,11 @@ export default defineStore('schedules', {
         }
       }
       this.customSchedules = schedules;
-      localStorage.customSchedules = JSON.stringify(schedules);
+      writeJSON('customSchedules', schedules);
     },
     resetSchedules(): void {
       this.customSchedules = {};
-      localStorage.customSchedules = {};
+      writeJSON('customSchedules', {});
     },
     setDefaultScheduleMode(schedule: string): void {
       this.defaultScheduleMode = schedule;

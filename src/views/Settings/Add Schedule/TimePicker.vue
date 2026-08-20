@@ -50,6 +50,7 @@ import ScrollSelector from '@/components/ScrollSelector.vue';
 import Checkbox from '@/components/Checkbox.vue';
 import { defineComponent } from 'vue';
 import Bell from '@/utils/bell';
+import { padTwoDigits, to12HourTime } from '@/utils/util';
 
 interface TimePickerPeriod {
   time: string;
@@ -76,7 +77,7 @@ export default defineComponent({
       cancel: () => {},
       done: () => {},
       hours: Array(12).fill(0).map((_, i) => String(i + 1)) as string[], // generates [' 1', ' 2', ' 3' ..., '12']
-      minutes: Array(60).fill(0).map((_, i) => i).map((val) => (val < 10 ? '0' : '') + val) as string[], // generates ['00', '01', '02', ..., '59']
+      minutes: Array(60).fill(0).map((_, i) => padTwoDigits(i)) as string[], // ['00', ..., '59']
       suffixes: ['AM', 'PM'] as ('AM' | 'PM')[],
       selectedTime: {
         hour: '1',
@@ -147,15 +148,10 @@ export default defineComponent({
       return `${hours}:${this.selectedTime.minute}`;
     },
     setSelectedTime(time: string): void {
-      let [hours, minutes] = time.split(':') as [string | number, string | number]; // eslint-disable-line prefer-const
-      hours = Number(hours);
+      const { hour, minute, suffix } = to12HourTime(time);
 
-      const suffix = hours >= 12 ? 'PM' : 'AM';
-      hours = (hours > 12) ? hours - 12 : hours;
-      hours = (hours === 0) ? 12 : hours;
-
-      this.selectedTime.hour = String(hours);
-      this.selectedTime.minute = String(minutes);
+      this.selectedTime.hour = String(hour);
+      this.selectedTime.minute = minute;
       this.selectedTime.suffix = suffix;
     },
     convertMilitaryTime: Bell.convertMilitaryTime,

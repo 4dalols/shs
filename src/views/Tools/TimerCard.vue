@@ -85,6 +85,7 @@ import RoundedButton from '@/components/RoundedButton.vue';
 import Checkbox from '@/components/Checkbox.vue';
 import ConfirmPopup from '@/components/ConfirmPopup.vue';
 import WhatIsThis from '@/components/WhatIsThis.vue';
+import { padTwoDigits, secondsToDuration, toSeconds } from '@/utils/util';
 
 export default {
   components: {
@@ -97,9 +98,9 @@ export default {
   },
   data() {
     return {
-      hours: Array(24).fill(0).map((_, i) => i).map((val) => (val < 10 ? '0' : '') + val), // generates ['00', '01', '02', ..., '23']
-      minutes: Array(60).fill(0).map((_, i) => i).map((val) => (val < 10 ? '0' : '') + val), // generates ['00', '01', '02', ..., '59']
-      seconds: Array(60).fill(0).map((_, i) => i).map((val) => (val < 10 ? '0' : '') + val), // same as minutes
+      hours: Array(24).fill(0).map((_, i) => padTwoDigits(i)), // ['00', '01', ..., '23']
+      minutes: Array(60).fill(0).map((_, i) => padTwoDigits(i)), // ['00', '01', ..., '59']
+      seconds: Array(60).fill(0).map((_, i) => padTwoDigits(i)), // same as minutes
       time: {
         hours: '00',
         minutes: '05',
@@ -167,21 +168,18 @@ export default {
   },
   methods: {
     timeToSeconds({ hours, minutes, seconds }) {
-      return Number(hours) * 60 * 60 + Number(minutes) * 60 + Number(seconds);
+      return toSeconds(Number(hours), Number(minutes), Number(seconds));
     },
     normalizeTime(time) { // convert time object with numbers to strings with the extra '0' if num < 10
       const normalizedTime = {};
       Object.keys(time).forEach((key) => {
-        normalizedTime[key] = (time[key] < 10 ? '0' : '') + time[key];
+        normalizedTime[key] = padTwoDigits(time[key]);
       });
       return normalizedTime;
     },
     secondsToTime(seconds, normalize = true) {
-      const s = Math.max(seconds, 0); // in case seconds is negative for some reason
-      const time = {};
-      time.hours = Math.floor(s / (60 * 60));
-      time.minutes = Math.floor((s - time.hours * 60 * 60) / 60);
-      time.seconds = seconds - time.hours * 60 * 60 - time.minutes * 60;
+      const { days, hours, minutes, seconds: remainingSeconds } = secondsToDuration(seconds);
+      const time = { hours: days * 24 + hours, minutes, seconds: remainingSeconds };
       return normalize ? this.normalizeTime(time) : time;
     },
     start() {

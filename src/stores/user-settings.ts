@@ -1,4 +1,5 @@
 import { defineStore } from "pinia";
+import { readBoolean, writeBoolean } from '@/utils/storage';
 
 interface State {
   grade: string;
@@ -17,9 +18,7 @@ export default defineStore("grades", {
       }
     },
     initializeShowPWCSchedule(): void {
-      if (localStorage.showPWCSchedule) {
-        this.setShowPWCSchedule(localStorage.showPWCSchedule === 'true');
-      }
+      this.setShowPWCSchedule(readBoolean('showPWCSchedule', this.showPWCSchedule));
     },
     setGrade(grade: string): void {
       this.grade = grade;
@@ -27,7 +26,7 @@ export default defineStore("grades", {
     },
     setShowPWCSchedule(showPWCSchedule: boolean): void {
       this.showPWCSchedule = showPWCSchedule;
-      localStorage.showPWCSchedule = showPWCSchedule;
+      writeBoolean('showPWCSchedule', showPWCSchedule);
     },
   },
 });

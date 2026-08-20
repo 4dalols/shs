@@ -18,6 +18,7 @@
 
 <script>
 import Card from '@/components/Card.vue';
+import { millisecondsToDuration, padTwoDigits } from '@/utils/util';
 
 export default {
   components: { Card },
@@ -46,17 +47,11 @@ export default {
       untilDate.setHours(11, 40, 0, 0);
       const goalTime = untilDate.getTime();
       const now = new Date().getTime();
-      const diff = goalTime - now;
+      const { days, hours, minutes } = millisecondsToDuration(goalTime - now);
 
-      // diff is in milliseconds, so we need to do a little math to get the days, hours, and minutes
-      const daysLeft = Math.floor(diff / 86400000);
-      const hoursLeft = Math.floor((diff % 86400000) / 3600000);
-      const minutesLeft = Math.floor((diff % 3600000) / 60000);
-
-      // basic formatting to make sure the numbers are always two digits
-      this.timeLeft.days = daysLeft < 10 ? `0${daysLeft}` : `${daysLeft}`;
-      this.timeLeft.hours = hoursLeft < 10 ? `0${hoursLeft}` : `${hoursLeft}`;
-      this.timeLeft.minutes = minutesLeft < 10 ? `0${minutesLeft}` : `${minutesLeft}`;
+      this.timeLeft.days = padTwoDigits(days);
+      this.timeLeft.hours = padTwoDigits(hours);
+      this.timeLeft.minutes = padTwoDigits(minutes);
     },
   },
   computed: {

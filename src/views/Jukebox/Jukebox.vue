@@ -89,6 +89,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { Howl } from "howler";
 import defaultAlbum from "@/assets/default-music-album.png";
+import { padTwoDigits, secondsToDuration } from '@/utils/util';
 
 export default {
   components: { HomeLink },
@@ -187,9 +188,9 @@ export default {
       this.totalSongTime = duration;
     },
     formatTime(seconds) {
-      const minutes = Math.floor(seconds / 60);
-      const secondsLeft = (seconds - minutes * 60).toFixed(0); // ensure seconds is a whole number (0 decimal places)
-      return `${minutes}:${secondsLeft < 10 ? `0${secondsLeft}` : secondsLeft}`;
+      const { days, hours, minutes, seconds: remainingSeconds } = secondsToDuration(seconds);
+      const totalMinutes = (days * 24 + hours) * 60 + minutes;
+      return `${totalMinutes}:${padTwoDigits(remainingSeconds)}`;
     },
     sleep(ms) {
       // eslint-disable-next-line no-promise-executor-return
@@ -207,30 +208,14 @@ $medium: 900px
 
 .live
   .background-block
-    background-color: var(--headerBackgroundColor)
-    height: 250px
-    width: 100%
-    left: 0
-    position: absolute
+    +page-banner
 
   .main
-    width: 80%
-    max-width: $content-width + 80px // hardcoded value :( to make standard schedule periods all fit in one line (on my display)
-    margin: auto
-    position: relative
-    +mobile
-      width: 90%
+    +page-content
 
     .inner-background
-      +shadow
-      background-color: var(--background)
-      position: relative
-      border-radius: 20px
-      top: 100px
-      overflow: hidden
+      +page-content-card
       margin-bottom: 150px
-      +mobile
-        top: 75px
 
     .title
       text-align: left
@@ -246,11 +231,7 @@ $medium: 900px
       margin: 10px 0 0 15px
 
     .home-link
-      position: absolute
-      right: 0
-      top: 30px
-      +mobile
-        top: 20px
+      +page-home-link
 
     .now-playing
       margin-top: 25px

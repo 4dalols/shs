@@ -120,6 +120,7 @@ import useThemeStore from '@/stores/themes';
 
 import Bell from '@/utils/bell';
 import { dateToSeconds, formatDate } from '@/utils/util';
+import { readBoolean, writeBoolean } from '@/utils/storage';
 import CountdownCircle from './CountdownCircle.vue';
 import HeaderSchedule from './HeaderSchedule.vue';
 import Announcements from './Announcements.vue';
@@ -207,13 +208,11 @@ export default {
       }
     },
     colored() {
-      localStorage.fullScreenColored = this.colored;
+      writeBoolean('fullScreenColored', this.colored);
     },
   },
   created() {
-    if (localStorage.fullScreenColored === 'false') {
-      this.colored = false;
-    }
+    this.colored = readBoolean('fullScreenColored', this.colored);
   },
   methods: {
     formatDate,

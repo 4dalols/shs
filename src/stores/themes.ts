@@ -3,9 +3,15 @@ import _themeIdeas from '@/data/themeIdeas.json';
 import _themes from '@/data/themes.json';
 import { set as GASet } from 'vue-gtag';
 import { ThemeData, Theme } from '@/utils/types';
+import { readJSON, writeJSON } from '@/utils/storage';
 
 const themes: Theme[] = _themes;
 const themeIdeas: Theme[] = _themeIdeas;
+
+// The color is reported to analytics every time it changes ('unset' when the default is used)
+function trackColor(color: string): void {
+  GASet({ user_properties: { color } });
+}
 
 interface State {
   color: string,
@@ -21,38 +27,26 @@ export default defineStore('themes', {
     initializeTheme(): void {
       if (localStorage.color && import.meta.env.VITE_EDIT_COLORS !== 'true') {
         this.setColor(localStorage.color);
-        GASet({ user_properties: {
-          color: localStorage.color,
-        } });
       } else {
-        GASet({ user_properties: {
-          color: 'unset',
-        } });
+        trackColor('unset');
       }
-      if (localStorage.theme && import.meta.env.VITE_EDIT_COLORS !== 'true') {
-        const data:ThemeData = { theme: JSON.parse(localStorage.theme), useThemeColor: false };
-        this.setTheme(data);
+      const storedTheme = readJSON<Theme | null>('theme', null);
+      if (storedTheme && import.meta.env.VITE_EDIT_COLORS !== 'true') {
+        this.setTheme({ theme: storedTheme, useThemeColor: false });
       }
     },
     setColor(color:string): void {
       this.color = color;
       localStorage.color = color;
-      GASet({ user_properties: {
-        color,
-      } });
+      trackColor(color);
     },
     setTheme(data: ThemeData): void {
       const { useThemeColor, theme } = data;
-      const color = theme.suggestedColor;
       if (useThemeColor) {
-        this.color = color;
-        localStorage.color = color;
-        GASet({ user_properties: {
-          color,
-        } });
+        this.setColor(theme.suggestedColor);
       }
       this.theme = theme;
-      localStorage.theme = JSON.stringify(theme);
+      writeJSON('theme', theme);
     },
   },
 });

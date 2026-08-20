@@ -35,36 +35,16 @@ export default {
 
 .bellschedules
   .background-block
-    background-color: var(--headerBackgroundColor)
-    height: 250px
-    width: 100%
-    left: 0
-    position: absolute
+    +page-banner
 
   .main
-    width: 80%
-    max-width: $content-width + 80px // hardcoded value :( to make standard schedule periods all fit in one line (on my display)
-    margin: auto
-    position: relative
-    +mobile
-      width: 90%
+    +page-content
 
     .home-link
-      position: absolute
-      right: 0
-      top: 30px
-      +mobile
-        top: 20px
+      +page-home-link
 
     .card
-      +shadow
-      background-color: var(--background)
-      position: relative
-      border-radius: 20px
-      top: 100px
-      overflow: hidden
+      +page-content-card
       margin-bottom: 25px
-      +mobile
-        top: 75px
 
 </style>

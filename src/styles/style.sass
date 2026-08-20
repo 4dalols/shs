@@ -74,6 +74,40 @@ $content-width: 1000px
   svg
     position: relative // this ensures that icon inside doesn't also darken for some reason
 
+// Layout for pages made up of a colored banner with a centered content card on top of it
+// (see BellSchedules and Jukebox)
+=page-banner
+  background-color: var(--headerBackgroundColor)
+  height: 250px
+  width: 100%
+  left: 0
+  position: absolute
+
+=page-content
+  width: 80%
+  max-width: $content-width + 80px // hardcoded value :( to make standard schedule periods all fit in one line (on my display)
+  margin: auto
+  position: relative
+  +mobile
+    width: 90%
+
+=page-content-card
+  +shadow
+  background-color: var(--background)
+  position: relative
+  border-radius: 20px
+  top: 100px
+  overflow: hidden
+  +mobile
+    top: 75px
+
+=page-home-link
+  position: absolute
+  right: 0
+  top: 30px
+  +mobile
+    top: 20px
+
 =animate-fade-up 
     animation-duration: .5s
     animation-fill-mode: both

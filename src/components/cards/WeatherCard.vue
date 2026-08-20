@@ -46,6 +46,8 @@
 import { mapState } from 'pinia';
 import useThemeStore from '@/stores/themes';
 import Card from '@/components/Card.vue';
+import { readJSON, writeJSON } from '@/utils/storage';
+import { padTwoDigits } from '@/utils/util';
 
 export default {
   components: { Card },
@@ -63,16 +65,10 @@ export default {
   mounted() {
     const cacheKey = 'weatherDataCache';
 
-    let cacheData = localStorage.getItem(cacheKey);
-    if (cacheData) {
-      cacheData = JSON.parse(cacheData);
-      const currentTime = new Date().getTime();
-      const sixHours = 6 * 60 * 60 * 1000;
-      if (currentTime - cacheData.timestamp < sixHours) {
-        this.weatherData = cacheData.dailyData;
-      } else {
-        this.fetchWeatherData(cacheKey);
-      }
+    const cacheData = readJSON(cacheKey, null);
+    const sixHours = 6 * 60 * 60 * 1000;
+    if (cacheData && new Date().getTime() - cacheData.timestamp < sixHours) {
+      this.weatherData = cacheData.dailyData;
     } else {
       this.fetchWeatherData(cacheKey);
     }
@@ -86,15 +82,7 @@ export default {
        * @returns {string} The formatted date string.
        */
       function formatDate(date) {
-        let month = String(date.getMonth() + 1);
-        if (month.length === 1) {
-          month = `0${month}`;
-        }
-        let day = String(date.getDate());
-        if (day.length === 1) {
-          day = `0${day}`;
-        }
-        return `${date.getFullYear()}-${month}-${day}`;
+        return `${date.getFullYear()}-${padTwoDigits(date.getMonth() + 1)}-${padTwoDigits(date.getDate())}`;
       }
       const startDate = formatDate(currentDate);
       const endDate = formatDate(new Date(currentDate.setDate(currentDate.getDate() + 5)));
@@ -120,8 +108,7 @@ export default {
             dailyData.push(daily);
           }
           this.weatherData = dailyData;
-          const cachedData = { timestamp: currentDate.getTime(), dailyData };
-          localStorage.setItem(cacheKey, JSON.stringify(cachedData));
+          writeJSON(cacheKey, { timestamp: currentDate.getTime(), dailyData });
         });
     },
   },

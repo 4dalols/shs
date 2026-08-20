@@ -1,5 +1,5 @@
 import Bell from '@/utils/bell';
-import { formatDate } from '@/utils/util';
+import { formatDate, padTwoDigits, secondsToDuration } from '@/utils/util';
 
 export function intoCountdownString(secondsLeft: number): string {
   if (secondsLeft < 0) {
@@ -13,16 +13,15 @@ export function intoCountdownString(secondsLeft: number): string {
   }
 
   // return a nicely formatted string with remaining hours, minutes, and seconds left
-  const seconds = secondsLeft % 60;
-  const minutes = Math.floor(secondsLeft / 60) % 60;
-  const hours = Math.floor(secondsLeft / 60 / 60);
+  const { days, hours: hoursOfDay, minutes, seconds } = secondsToDuration(secondsLeft);
+  const hours = days * 24 + hoursOfDay;
 
   // hours are only displayed if > 0
   const h = hours > 0 ? `${hours}:` : '';
   // minutes always has 2 digits if hours are displayed
-  const mm = `${minutes < 10 && hours > 0 ? '0' : ''}${minutes}:`;
+  const mm = `${hours > 0 ? padTwoDigits(minutes) : minutes}:`;
   // seconds always has 2 digits
-  const ss = `${seconds < 10 ? '0' : ''}${seconds}`;
+  const ss = padTwoDigits(seconds);
 
   return `${h}${mm}${ss}`;
 }
