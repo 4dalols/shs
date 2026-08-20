@@ -18,6 +18,12 @@ npm run dev
 npm run build
 ```
 
+### Runs the unit tests
+```
+npm run test
+```
+Use `npm run test:watch` while developing, and `npm run test:coverage` for a coverage report (written to `coverage/`).
+
 ### Lints and fixes files
 ```
 npm run lint
