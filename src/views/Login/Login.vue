@@ -50,23 +50,32 @@ export default {
     const hash = this.reduceHash(window.location.hash.substring(1));
     // we got redireced by google, use the auth token to grab the user's email and verify
     if (hash.state && hash.access_token) {
-      // fetch the user endpoint, verify the email, and redirect if it checks out
-      const response = await fetch(`${this.userEndpoint}?oauth_token=${hash.access_token}`);
-      if (response.status === 200) {
-        const user = await response.json();
-        // check their info
-        if (
-          user.id
-          && user.email
-          && user.hd
-          && user.hd === this.hostedDomain
-        ) {
-          this.setAuthenticated(true); // set auth to true
-          this.$router.replace({
-            name: hash.state, // redirect to the destination indicated by state
-          });
+      try {
+        // fetch the user endpoint, verify the email, and redirect if it checks out
+        const response = await fetch(`${this.userEndpoint}?oauth_token=${hash.access_token}`);
+        if (response.status === 200) {
+          const user = await response.json();
+          // check their info
+          if (
+            user.id
+            && user.email
+            && user.hd
+            && user.hd === this.hostedDomain
+          ) {
+            this.setAuthenticated(true); // set auth to true
+            this.$router.replace({
+              name: hash.state, // redirect to the destination indicated by state
+            });
+          } else {
+            this.loginFailed = true;
+            this.setAuthenticated(false);
+          }
+        } else {
+          this.loginFailed = true;
+          this.setAuthenticated(false);
         }
-      } else {
+      } catch (e) {
+        console.error('Failed to verify login:', e);
         this.loginFailed = true;
         this.setAuthenticated(false);
       }

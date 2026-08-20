@@ -70,7 +70,7 @@ superagent
     exitWithErrorIf(Object.keys(processedEvents).length == 0, "Fetched 0 events");
 
     fs.writeFile(eventsFilepath, JSON.stringify(processedEvents, null, 2), (err) => {
-      if (err) console.log(err);
+      if (err) exitWithError(`Failed to write "${eventsFilepath}" because:\n${err}`);
       else console.log('\nEvents saved.\n');
     });
   })
