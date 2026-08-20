@@ -23,6 +23,8 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
       include: ['src/utils/**', 'src/stores/**'],
+      // types.ts only holds type declarations, and const.js is unused legacy data
+      exclude: ['src/utils/types.ts', 'src/utils/const.js'],
     },
   },
 });
