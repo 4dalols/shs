@@ -1,7 +1,9 @@
 import defaultSchedules from '@/data/schedules.json';
 import testDate from './dateparser';
 import { ScheduleCollection, Schedule, Period, SingleDaySchedule, SingleDayPeriods, MultiDaySchedule } from './types';
-import {deepCopy, is2DArray, periodToSeconds} from './util';
+import {
+  dateToMinutes, deepCopy, is2DArray, periodToSeconds, timeToMinutes, to12HourTime,
+} from './util';
 
 // A type guard that states if `school` is true, then all the properties of bell (including `mode`,
 // `schedule`, and `period`) will have values specified
@@ -218,13 +220,8 @@ class Bell {
    * @return {boolean}
    */
   static isBetweenTime(date: Date, start: string, end: string): boolean {
-    const toMinutes = ([hour, minute]: (number | string)[]): number => Number(hour) * 60 + Number(minute);
-
-    const startMinutes = toMinutes(start.split(':'));
-    const endMinutes = toMinutes(end.split(':'));
-    const dateMinutes = toMinutes([date.getHours(), date.getMinutes()]);
-
-    return startMinutes <= dateMinutes && dateMinutes < endMinutes;
+    const dateMinutes = dateToMinutes(date);
+    return timeToMinutes(start) <= dateMinutes && dateMinutes < timeToMinutes(end);
   }
 
   static getMultiDay({ start, end, periods }: Schedule, date: Date, dates: string[]): SingleDayPeriods {
@@ -280,11 +277,7 @@ class Bell {
    * @return {string}
    */
   static convertMilitaryTime(time: string): string {
-    // we specify (number | string) in the type instead of just (number) to allow reassigning `minute` to a string later
-    let [hour, minute]: (number | string)[] = time.split(':').map(Number);
-    if (hour > 12) hour -= 12;
-    if (hour === 0) hour = 12;
-    if (minute < 10) minute = `0${minute}`;
+    const { hour, minute } = to12HourTime(time);
     return `${hour}:${minute}`;
   }
 
@@ -294,8 +287,7 @@ class Bell {
    * @return {string}
    */
   static getSuffix(time: string): string {
-    const [hours] = time.split(':').map(Number);
-    return hours < 12 ? 'AM' : 'PM';
+    return to12HourTime(time).suffix;
   }
 
   /**
@@ -304,8 +296,7 @@ class Bell {
    * @return {number}
    */
   static timeToNumber(time: string): number {
-    const [hours, minutes] = time.split(':').map(Number);
-    return hours * 60 + minutes;
+    return timeToMinutes(time);
   }
 
   /**

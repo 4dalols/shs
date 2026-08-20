@@ -16,6 +16,7 @@ import { mapState } from 'pinia';
 import Card from '@/components/Card.vue';
 import useUserSettingsStore from '@/stores/user-settings';
 import useClockStore from '@/stores/clock';
+import { millisecondsToDuration, padTwoDigits, to12HourTime } from '@/utils/util';
 
 export default {
   components: { Card },
@@ -122,10 +123,8 @@ export default {
       if (timeDiff <= 0) {
         return '00:00:00';
       }
-      const hours = String(Math.floor(timeDiff / (1000 * 60 * 60))).padStart(2, '0');
-      const minutes = String(Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
-      const seconds = String(Math.floor((timeDiff % (1000 * 60)) / 1000)).padStart(2, '0');
-      return `${hours}:${minutes}:${seconds}`;
+      const { days, hours, minutes, seconds } = millisecondsToDuration(timeDiff);
+      return [days * 24 + hours, minutes, seconds].map(padTwoDigits).join(':');
     },
   },
   methods: {
@@ -142,12 +141,8 @@ export default {
     },
     formatTime(timeInMs) {
       const date = new Date(timeInMs);
-      const hours = date.getHours();
-      const minutes = date.getMinutes();
-      const period = hours >= 12 ? 'pm' : 'am';
-      const formattedHours = hours % 12 || 12;
-      const formattedMinutes = String(minutes).padStart(2, '0');
-      return `${formattedHours}:${formattedMinutes} ${period}`;
+      const { hour, minute, suffix } = to12HourTime(`${date.getHours()}:${date.getMinutes()}`);
+      return `${hour}:${minute} ${suffix.toLowerCase()}`;
     },
     updateCurrentTime() {
       this.currentTimeMs = Date.now();

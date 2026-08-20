@@ -92,6 +92,7 @@ import PlainHeader from '@/components/PlainHeader.vue';
 import CardContainer from '@/components/CardContainer.vue';
 import Dropdown from '@/components/Dropdown.vue';
 import Checkbox from '@/components/Checkbox.vue';
+import { readJSON, writeJSON } from '@/utils/storage';
 
 class Course {
   id: number;
@@ -135,15 +136,15 @@ export default defineComponent({
   watch: {
     courses: {
       handler() {
-        localStorage.setItem('EBRCourses', JSON.stringify(this.courses));
+        writeJSON('EBRCourses', this.courses);
       },
       deep: true,
     },
   },
   mounted() {
-    const courses: string | null = localStorage.getItem('EBRCourses');
+    const courses = readJSON<Course[] | null>('EBRCourses', null);
     if (courses) {
-      this.courses = JSON.parse(courses);
+      this.courses = courses;
       this.calculateSemesterGrades();
     }
   },
