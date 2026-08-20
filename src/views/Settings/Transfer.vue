@@ -191,19 +191,25 @@ export default defineComponent({
           data[setting] = this.getSetting(setting);
         }
       }
-      const response = await fetch('https://dpaste.com/api/v2/', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: `content=${encodeURIComponent(JSON.stringify(data))}&syntax=json&expiry_days=1`,
-      }) as Response;
-      if (response.status === 201) {
-        const url = await response.text();
-        const code = url.slice(url.lastIndexOf('/') + 1).trim().replace(/[^a-zA-Z0-9]/g, '');
-        this.code = code.toLowerCase(); // converting to lower case to make it easier to type (will convert back when receiving)
-        this.showPopup(popups.code);
-      } else {
+      try {
+        const response = await fetch('https://dpaste.com/api/v2/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: `content=${encodeURIComponent(JSON.stringify(data))}&syntax=json&expiry_days=1`,
+        }) as Response;
+        if (response.status === 201) {
+          const url = await response.text();
+          const code = url.slice(url.lastIndexOf('/') + 1).trim().replace(/[^a-zA-Z0-9]/g, '');
+          this.code = code.toLowerCase(); // converting to lower case to make it easier to type (will convert back when receiving)
+          this.showPopup(popups.code);
+        } else {
+          this.errorMessage = 'Error: Please check your internet';
+          this.showPopup(popups.error);
+        }
+      } catch (e) {
+        console.error('Failed to send settings:', e);
         this.errorMessage = 'Error: Please check your internet';
         this.showPopup(popups.error);
       }
@@ -213,27 +219,33 @@ export default defineComponent({
       this.showPopup(popups.loading);
       let isValid = true;
 
-      const response = await fetch(`https://dpaste.com/${this.receiveCode.toUpperCase()}.txt`, {
-        method: 'GET',
-      });
-      if (response.status === 200) {
-        const data = await response.json();
-        const settings = Object.keys(data);
-        settings.forEach((setting) => {
-          if (!transferableSettings.some((transferableSetting) => transferableSetting === String(setting))) isValid = false; // make sure every recieved setting is acceptable
+      try {
+        const response = await fetch(`https://dpaste.com/${this.receiveCode.toUpperCase()}.txt`, {
+          method: 'GET',
         });
-        if (isValid) {
-          this.receivedData = data as Record<transferableSettingOption, any>;
-          this.shouldSaveSetting = {} as Record<transferableSettingOption, boolean>; // reset it in case there was a previous received data with different settings
-          settings.forEach((setting) => { // default to saving all settings present in data
-            this.shouldSaveSetting[setting as transferableSettingOption] = true;
+        if (response.status === 200) {
+          const data = await response.json();
+          const settings = Object.keys(data);
+          settings.forEach((setting) => {
+            if (!transferableSettings.some((transferableSetting) => transferableSetting === String(setting))) isValid = false; // make sure every recieved setting is acceptable
           });
-          this.showPopup(popups.save);
+          if (isValid) {
+            this.receivedData = data as Record<transferableSettingOption, any>;
+            this.shouldSaveSetting = {} as Record<transferableSettingOption, boolean>; // reset it in case there was a previous received data with different settings
+            settings.forEach((setting) => { // default to saving all settings present in data
+              this.shouldSaveSetting[setting as transferableSettingOption] = true;
+            });
+            this.showPopup(popups.save);
+          } else {
+            this.errorMessage = 'Error: Invalid code';
+            this.showPopup(popups.error);
+          }
         } else {
-          this.errorMessage = 'Error: Invalid code';
+          this.errorMessage = 'Error: Invalid code or no internet';
           this.showPopup(popups.error);
         }
-      } else {
+      } catch (e) {
+        console.error('Failed to receive settings:', e);
         this.errorMessage = 'Error: Invalid code or no internet';
         this.showPopup(popups.error);
       }

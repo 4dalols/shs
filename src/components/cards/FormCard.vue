@@ -29,18 +29,23 @@ export default {
         }
       }
 
-      // Change to localhost to test forms locally
-      await fetch('https://email-backend.stevenson-space.workers.dev', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(dataToSubmit),
-      }).catch((error) => {
+      try {
+        // Change to localhost to test forms locally
+        const response = await fetch('https://email-backend.stevenson-space.workers.dev', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(dataToSubmit),
+        });
+        if (!response.ok) {
+          throw new Error(`Form submission failed with status ${response.status}`);
+        }
+        alert("Submitted successfully! We'll follow up soon.");
+      } catch (error) {
         console.error('Error:', error);
-      });
-
-      alert("Submitted successfully! We'll follow up soon.");
+        alert('Submission failed. Please check your internet connection and try again.');
+      }
     },
   },
 };

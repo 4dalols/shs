@@ -26,7 +26,12 @@ export default {
           return new Response('Bad Request', { status: 400 });
         }
 
-        const body = await request.json() as Record<string, string>;
+        let body: Record<string, string>;
+        try {
+          body = await request.json() as Record<string, string>;
+        } catch (e) {
+          return new Response('Bad Request', { status: 400 });
+        }
         let targetEmail = '';
         for (const [key, value] of Object.entries(body)) {
           parsedMessage += `${value.name}: ${value.value}\n`;

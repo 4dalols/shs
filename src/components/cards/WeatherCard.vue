@@ -46,6 +46,7 @@
 import { mapState } from 'pinia';
 import useThemeStore from '@/stores/themes';
 import Card from '@/components/Card.vue';
+import { tryParseJSON } from '@/utils/util';
 
 export default {
   components: { Card },
@@ -63,16 +64,11 @@ export default {
   mounted() {
     const cacheKey = 'weatherDataCache';
 
-    let cacheData = localStorage.getItem(cacheKey);
-    if (cacheData) {
-      cacheData = JSON.parse(cacheData);
-      const currentTime = new Date().getTime();
-      const sixHours = 6 * 60 * 60 * 1000;
-      if (currentTime - cacheData.timestamp < sixHours) {
-        this.weatherData = cacheData.dailyData;
-      } else {
-        this.fetchWeatherData(cacheKey);
-      }
+    const cacheData = tryParseJSON(localStorage.getItem(cacheKey));
+    const currentTime = new Date().getTime();
+    const sixHours = 6 * 60 * 60 * 1000;
+    if (cacheData.dailyData && currentTime - cacheData.timestamp < sixHours) {
+      this.weatherData = cacheData.dailyData;
     } else {
       this.fetchWeatherData(cacheKey);
     }
@@ -100,7 +96,12 @@ export default {
       const endDate = formatDate(new Date(currentDate.setDate(currentDate.getDate() + 5)));
       currentDate = new Date();
       fetch(`https://api.open-meteo.com/v1/forecast?latitude=42.26&longitude=-87.84&hourly=cloudcover&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&start_date=${startDate}&end_date=${endDate}&timezone=auto`)
-        .then((response) => response.json())
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`Weather request failed with status ${response.status}`);
+          }
+          return response.json();
+        })
         .then((data) => {
           const dailyData = [];
           for (let i = 0; i < 5; i++) {
@@ -122,6 +123,10 @@ export default {
           this.weatherData = dailyData;
           const cachedData = { timestamp: currentDate.getTime(), dailyData };
           localStorage.setItem(cacheKey, JSON.stringify(cachedData));
+        })
+        .catch((error) => {
+          // leave weatherData as null so the card stays hidden
+          console.error('Failed to fetch weather data:', error);
         });
     },
   },

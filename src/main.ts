@@ -7,11 +7,9 @@ import App from './App.vue';
 import router from './router';
 
 if (navigator.serviceWorker) {
-  try {
-    navigator.serviceWorker.register('/service-workers/service-worker.js');
-  } catch (e) {
-    console.log(e);
-  }
+  navigator.serviceWorker.register('/service-workers/service-worker.js').catch((e) => {
+    console.error('Service worker registration failed:', e);
+  });
 }
 
 const app = createApp(App).component('font-awesome-icon', FontAwesomeIcon)
