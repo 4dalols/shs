@@ -14,4 +14,15 @@ export default defineConfig({
   server: {
     port: 8080, // to stay consistant with old ports
   },
+  test: {
+    environment: 'jsdom',
+    include: ['tests/**/*.spec.ts'],
+    // keeps the date-dependent tests deterministic regardless of the machine's timezone
+    env: { TZ: 'America/Chicago' },
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html'],
+      include: ['src/utils/**', 'src/stores/**'],
+    },
+  },
 });
