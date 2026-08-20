@@ -12,7 +12,25 @@ export interface Env {
 
 // const cache = new Map();
 
-const hasValidAuth = (request: Request, env: Env): boolean => request.headers.get('X-API-Key') === env.AUTH_KEY_SECRET;
+const encoder = new TextEncoder();
+
+// compare in constant time so the secret can't be recovered by timing the responses
+const hasValidAuth = (request: Request, env: Env): boolean => {
+  const provided = request.headers.get('X-API-Key');
+  if (!provided || !env.AUTH_KEY_SECRET) {
+    return false;
+  }
+  const a = encoder.encode(provided);
+  const b = encoder.encode(env.AUTH_KEY_SECRET);
+  if (a.length !== b.length) {
+    return false;
+  }
+  let mismatch = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    mismatch |= a[i] ^ b[i];
+  }
+  return mismatch === 0;
+};
 
 export default {
   async fetch(

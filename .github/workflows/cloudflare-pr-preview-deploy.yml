@@ -1,0 +1,53 @@
+name: Deploy Cloudflare Pages Preview on Fork PRs
+
+# Has access to the Cloudflare token, so it never checks out or runs PR code:
+# it only publishes the artifact produced by the build workflow.
+on:
+  workflow_run:
+    workflows: ['Build Cloudflare Pages Preview on Fork PRs']
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success'
+    steps:
+      - name: Download build output
+        uses: actions/download-artifact@v4
+        with:
+          name: pr-preview-dist
+          path: dist
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Download PR metadata
+        uses: actions/download-artifact@v4
+        with:
+          name: pr-preview-meta
+          path: pr-meta
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Read PR number
+        id: pr
+        run: |
+          number="$(tr -cd '0-9' < pr-meta/pr-number)"
+          if [[ -z "$number" ]]; then
+            echo "No valid PR number in artifact." >&2
+            exit 1
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CF_API_TOKEN }}
+          accountId: ${{ env.CF_ACCOUNT_ID }}
+          command: pages deploy ./dist --project-name=${{ env.PAGES_PROJECT_NAME }} --branch=pr-${{ steps.pr.outputs.number }}
+        env:
+          CF_ACCOUNT_ID: eb09a67d16effcedf18472e3926ce09d
+          PAGES_PROJECT_NAME: shs

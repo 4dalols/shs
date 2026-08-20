@@ -1,0 +1,53 @@
+name: Build Cloudflare Pages Preview on Fork PRs
+
+# Runs untrusted fork code, so it uses `pull_request`: no repository secrets and
+# read-only permissions. The deploy workflow picks up the artifact afterwards.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  build-preview:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          CI: true
+
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-preview-dist
+          path: dist
+          retention-days: 1
+
+      - name: Record PR number
+        run: |
+          mkdir -p pr-meta
+          echo "${{ github.event.pull_request.number }}" > pr-meta/pr-number
+
+      - name: Upload PR metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-preview-meta
+          path: pr-meta
+          retention-days: 1
